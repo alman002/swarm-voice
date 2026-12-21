@@ -45,6 +45,11 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuD
             }
             return
         }
+        if let script = Bundle.main.url(forResource: "models", withExtension: "sh"),
+           !ModelSetup.run(script: script) {
+            NSApp.terminate(nil)
+            return
+        }
         bar.isOpaque = false
         bar.backgroundColor = .clear
         bar.hasShadow = true

@@ -4,6 +4,8 @@
 
 **Говорите по-русски. Отправляйте запросы в Codex на английском.**
 
+**[Скачать DMG · Download for Mac](https://github.com/alman002/swarm-voice/releases/latest)** · Apple silicon · macOS 27+
+
 [Русский](#ru) · [English](#en) · [Параметры / Parameters](#parameters) · [MIT](LICENSE)
 
 <img src="docs/idle.png" width="245" alt="Swarm Voice — микрофон и меню">
@@ -30,7 +32,16 @@ Swarm Voice добавляет плавающую кнопку диктовки 
 
 <a id="ru-install"></a>
 
-### 1. Что понадобится
+### Установка из DMG · без Терминала
+
+1. На Mac с Apple silicon и macOS 27 или новее скачайте **Swarm-Voice-1.4-arm64.dmg** из [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.4). Движки уже внутри. Homebrew и инструменты разработчика для DMG не нужны.
+2. Закройте предыдущую версию, откройте образ, перетащите **Swarm Voice** в **Applications** и извлеките образ. Если у вас уже есть копия в ~/Applications, запускайте только одну версию.
+3. Откройте Swarm Voice из «Программ». Нажмите **Установить**. Модели займут 3,04 ГБ. Если они уже установлены, приложение пропустит этот шаг. После отмены откройте приложение снова, чтобы продолжить.
+4. Перейдите к [настройке разрешений](#ru-start). Интерфейс приложения на русском языке.
+
+> Сборка имеет локальную подпись без Developer ID и нотарификации Apple. macOS может заблокировать запуск. Если вы не доверяете файлу, не открывайте его. Ниже описана альтернативная сборка из исходников.
+
+### 1. Что понадобится для сборки из исходников
 
 | Компонент | Как проверить |
 | --- | --- |
@@ -143,7 +154,16 @@ Compact mode removes filler and repetition. This can reduce input tokens, depend
 
 <a id="en-install"></a>
 
-### 1. Requirements
+### Install from the DMG · no Terminal required
+
+1. On Apple silicon with macOS 27 or later, download **Swarm-Voice-1.4-arm64.dmg** from [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.4). Both engines are included. Homebrew and developer tools are unnecessary for the DMG.
+2. Quit any previous version. Open the image, drag **Swarm Voice** to **Applications**, then eject the image. Run only one copy if you also have an older version in ~/Applications.
+3. Open Swarm Voice from Applications. Click **Установить** (Install) to download the models (3.04 GB). Existing installations with all models skip this step. Reopen the app to resume after cancellation.
+4. Continue to [permissions](#en-start). The app interface is in Russian.
+
+> This build is ad hoc signed without Apple Developer ID or notarization. macOS may block it. If you do not trust the download, leave it closed. The source build instructions follow.
+
+### 1. Source build requirements
 
 - **Apple silicon Mac** with a microphone. The build targets arm64 and macOS 14 or later. Compiling this source requires an SDK that includes the macOS 27.3 Accessibility API. Tested on macOS 27.3 with SDK 27.3 and Swift 6.4.4.
 - **[Codex desktop](https://openai.com/codex/)** signed in with a chat open. Swarm Voice targets the app with bundle ID `com.openai.codex`, which may appear as ChatGPT. Browser tabs and IDE extensions are unsupported.
@@ -362,3 +382,9 @@ say -v '?' | grep -i Milena
 [MIT © 2026 alman002](LICENSE). Лицензия распространяется на код Swarm Voice. Модели загружаются отдельно и имеют собственные условия использования.
 
 The MIT license covers Swarm Voice code. Models are downloaded separately and remain subject to their respective terms.
+
+### Сборка DMG · Packaging
+
+Для сборки образа из исходников установите зависимости выше и Python 3, затем запустите `./release.sh`. Скрипт упаковывает локальные движки Homebrew вместе с их библиотеками и лицензиями. Минимальная версия macOS зависит от используемых бинарных файлов.
+
+With the source dependencies and Python 3 installed, run `./release.sh`. The script bundles the local Homebrew engines, libraries and licenses. Check the minimum macOS version of your binaries before distributing a new build.

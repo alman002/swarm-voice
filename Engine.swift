@@ -18,11 +18,11 @@ final class Engine {
     private var cancelled = false
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent("SwarmVoice-" + UUID().uuidString)
     var audio: URL { folder.appendingPathComponent("voice.wav") }
-    private let models = FileManager.default.homeDirectoryForCurrentUser
+    static let models = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Application Support/Swarm Voice/Models")
-    private let whisper = "ggml-medium-q5_0.bin"
-    private let vad = "ggml-silero-v6.2.0.bin"
-    private let qwen = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+    static let whisper = "ggml-medium-q5_0.bin"
+    static let vad = "ggml-silero-v6.2.0.bin"
+    static let qwen = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
 
     init() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false,
@@ -40,7 +40,7 @@ final class Engine {
     }
 
     private func model(_ file: String) throws -> String {
-        let path = models.appendingPathComponent(file).path
+        let path = Self.models.appendingPathComponent(file).path
         guard FileManager.default.isReadableFile(atPath: path) else {
             throw VoiceError("Нет модели \(file). Запусти models.sh в папке проекта.")
         }
@@ -49,7 +49,10 @@ final class Engine {
 
     private func run(_ tool: String, _ arguments: [String]) throws -> String {
         let task = Process(), pipe = Pipe()
-        task.executableURL = URL(fileURLWithPath: "/opt/homebrew/bin/" + tool)
+        let bundled = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers")
+        let tools = FileManager.default.fileExists(atPath: bundled.path)
+            ? bundled : URL(fileURLWithPath: "/opt/homebrew/bin")
+        task.executableURL = tools.appendingPathComponent(tool)
         task.currentDirectoryURL = folder
         task.arguments = arguments
         task.standardInput = FileHandle.nullDevice
@@ -72,8 +75,8 @@ final class Engine {
 
     func transcribe() throws -> String {
         // VAD only runs on a closed WAV, never on the live microphone.
-        let source = try run("whisper-cli", ["-m", model(whisper), "-l", "ru", "-nt", "-np",
-            "--vad", "-vm", model(vad), "-vmsd", "800", "-vp", "300", "-sns",
+        let source = try run("whisper-cli", ["-m", model(Self.whisper), "-l", "ru", "-nt", "-np",
+            "--vad", "-vm", model(Self.vad), "-vmsd", "800", "-vp", "300", "-sns",
             "-bs", "2", "-f", audio.path])
         let words = source.split(whereSeparator: \.isNewline).joined(separator: " ")
         guard words.contains(where: { $0.isLetter || $0.isNumber }) else {
@@ -164,7 +167,7 @@ final class Engine {
         """ + "\n"
         let file = folder.appendingPathComponent("input.txt")
         try prompt.write(to: file, atomically: true, encoding: .utf8)
-        let raw = try run("llama-completion", ["-m", model(qwen), "-f", file.path, "-c", "8192",
+        let raw = try run("llama-completion", ["-m", model(Self.qwen), "-f", file.path, "-c", "8192",
             "-n", "2048", "--no-conversation", "--no-escape", "--no-display-prompt",
             "--no-warmup", "--no-context-shift", "--simple-io", "--temp", "0", "--no-perf"])
         let end = "[end of text]"
