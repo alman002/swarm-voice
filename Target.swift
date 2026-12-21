@@ -26,6 +26,7 @@ final class ChatTarget {
     private var clipboard: Clipboard?
     private var cancelled = false
     private var used = false
+    private var initialDraft = ""
 
     private init(process: NSRunningApplication, app: AXUIElement, window: AXUIElement,
                  document: AXUIElement, editor: AXUIElement, composer: AXUIElement) {
@@ -97,7 +98,9 @@ final class ChatTarget {
         guard target.hasChatLocation || target.windowTitle?.isEmpty == false else {
             throw Failure("Не удалось определить исходный чат.")
         }
-        try target.requireEmptyDraft(requireFocus: false)
+        let value = try target.draft(requireFocus: false)
+        target.initialDraft = matchesDraft(value, "") ? "" : value
+        try target.requireNoAttachments(checkSendButton: target.initialDraft.isEmpty)
         return target
     }
 
@@ -109,7 +112,7 @@ final class ChatTarget {
             guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 throw Failure("Нет текста для вставки.")
             }
-            try requireEmptyDraft(requireFocus: false)
+            try requireOriginalDraft(requireFocus: false)
             if !editorHasFocus {
                 _ = AXUIElementSetAttributeValue(editor, kAXFocusedAttribute as CFString, kCFBooleanTrue)
                 waitForFocus(text, send: send, deadline: ProcessInfo.processInfo.systemUptime + 1,
@@ -138,11 +141,28 @@ final class ChatTarget {
 
     private func paste(_ text: String, send: Bool, completion: @escaping (Result<Void, Error>) -> Void) {
         do {
-            try requireEmptyDraft()
+            try requireOriginalDraft()
+            if !initialDraft.isEmpty {
+                try post(keyEvents(CGKeyCode(kVK_DownArrow), flags: .maskCommand))
+                DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100)) {
+                    self.insert(text, send: send, completion: completion)
+                }
+                return
+            }
+            insert(text, send: send, completion: completion)
+        } catch {
+            completion(.failure(error))
+        }
+    }
+
+    private func insert(_ text: String, send: Bool, completion: @escaping (Result<Void, Error>) -> Void) {
+        do {
             let paste = try keyEvents(CGKeyCode(kVK_ANSI_V), flags: .maskCommand)
-            let clipboard = try Clipboard(text)
+            let suffix = Self.dictationSuffix(text, after: initialDraft)
+            let clipboard = try Clipboard(suffix)
             do {
-                try requireEmptyDraft()
+                try requireOriginalDraft()
+                if !initialDraft.isEmpty { try requireEndPosition() }
                 guard clipboard.isCurrent else { throw Failure("Буфер обмена изменился.") }
                 try post(paste)
             } catch {
@@ -150,7 +170,7 @@ final class ChatTarget {
                 throw error
             }
             self.clipboard = clipboard
-            verifyPaste(text, clipboard: clipboard, send: send,
+            verifyPaste(initialDraft + suffix, clipboard: clipboard, send: send,
                         deadline: ProcessInfo.processInfo.systemUptime + 0.7, completion: completion)
         } catch {
             completion(.failure(error))
@@ -199,11 +219,26 @@ final class ChatTarget {
         return value
     }
 
-    private func requireEmptyDraft(requireFocus: Bool = true) throws {
-        guard Self.matchesDraft(try draft(requireFocus: requireFocus), "") else {
-            throw Failure("В поле сообщения уже есть черновик.")
+    static func dictationSuffix(_ text: String, after draft: String) -> String {
+        draft.last?.isWhitespace == false && text.first?.isWhitespace == false ? " " + text : text
+    }
+
+    private func requireEndPosition() throws {
+        let key = kAXSelectedTextRangeAttribute
+        var actual = CFRange()
+        guard let current = Self.attribute(editor, key), CFGetTypeID(current) == AXValueGetTypeID(),
+              AXValueGetValue(current as! AXValue, .cfRange, &actual),
+              actual.location == initialDraft.utf16.count, actual.length == 0 else {
+            throw Failure("Не удалось поставить курсор в конец черновика.")
         }
-        try requireNoAttachments(checkSendButton: true)
+    }
+
+    private func requireOriginalDraft(requireFocus: Bool = true) throws {
+        let value = try draft(requireFocus: requireFocus)
+        guard initialDraft.isEmpty ? Self.matchesDraft(value, "") : value == initialDraft else {
+            throw Failure("Черновик изменился во время записи. Вставка отменена.")
+        }
+        try requireNoAttachments(checkSendButton: initialDraft.isEmpty)
     }
 
     @discardableResult
@@ -364,7 +399,7 @@ final class ChatTarget {
 
         // The first submission replaces the home editor with a thread editor.
         guard home != nil, let current = try? Self.capture(),
-              CFEqual(current.window, window), current.home == nil,
+              CFEqual(current.window, window), current.home == nil, current.initialDraft.isEmpty,
               !CFEqual(current.editor, editor),
               let message = current.firstUserMessage() else { return false }
         return Self.matchesDraft(message, text)

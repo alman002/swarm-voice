@@ -101,11 +101,13 @@ open -g "$HOME/Applications/Swarm Voice.app"
 1. Откройте нужный чат в Codex. Появится панель Swarm Voice. Перетащите её за шесть точек слева. Меню также доступно через значок звуковой волны в строке меню macOS.
 2. Выберите **••• → Разрешить вставку в ChatGPT…**. В открывшихся системных настройках разрешите Swarm Voice управлять ChatGPT. Если macOS предлагает выбор приложений, достаточно ChatGPT. Это разрешение нужно для чтения состояния поля, вставки и нажатия кнопки отправки.
 3. Вернитесь в чат. **Нажмите внутри пустого поля рядом с подсказкой «Work with Codex»**, чтобы появился мигающий курсор. Обычно программа находит поле сама. Уберите вложения и сохраните имеющийся черновик отдельно.
-4. Выберите **••• → Проверить поле ChatGPT…**. Дождитесь сообщения «Пустое поле чата найдено» и закройте окно проверки. Вернитесь к полю ввода.
+4. Выберите **••• → Проверить поле ChatGPT…**. Когда приложение подтвердит, что нашло поле, закройте окно проверки и вернитесь к полю ввода.
 5. Для пробной записи снимите галочку **Отправлять сразу**. На панели появится **Enter**. Нажмите бирюзовый микрофон и разрешите доступ к микрофону. Начинайте говорить, когда увидите таймер и красный квадрат.
 6. Скажите «Объясни, что делает этот проект. Ответь по-русски». Нажмите красный квадрат. Оставайтесь в этом чате до конца обработки. Проверьте перевод и нажмите Enter, если хотите его отправить.
 
 > **Автоотправка включена по умолчанию.** После пробной записи верните галочку **Отправлять сразу**. На панели появится **Авто**. Теперь достаточно нажать микрофон, сказать задачу и остановить запись. Если Codex уже выполняет задачу, сообщение может уточнить её через **Steer** или попасть в очередь через **Queue**.
+
+**Черновики в бета-сборке.** Перед записью можно набрать часть сообщения. Swarm Voice допишет диктовку в конец черновика и, если включена автоотправка, отправит всё одним сообщением. Приложение добавит пробел, если черновик заканчивается непробельным символом. Если текст изменится до вставки, приложение остановит отправку и оставит черновик в поле. Черновики с вложениями блокируют автоматическую вставку и отправку. В DMG 1.4.1 перед записью требуется очистить поле.
 
 <a id="ru-modes"></a>
 
@@ -222,11 +224,13 @@ The interface is in Russian. The labels below match the app.
 1. Bring your Codex chat to the front. Drag the floating panel by the six dots on the left. The waveform icon in the macOS menu bar opens the same menu.
 2. Choose **••• → Разрешить вставку в ChatGPT…** (allow pasting). Grant Swarm Voice Accessibility access in System Settings. If macOS offers per-app access, select ChatGPT alone. Swarm Voice uses this permission to inspect the editor, paste text and press Send.
 3. Return to the chat. **Click inside the empty message box next to “Work with Codex”** until you see the blinking caret. Swarm Voice usually finds the field automatically. Save any draft elsewhere and remove attachments first.
-4. Choose **••• → Проверить поле ChatGPT…** (check the input). Look for **Пустое поле чата найдено** (empty field found). Close the check window and return to the editor.
+4. Choose **••• → Проверить поле ChatGPT…** (check the input). Once the app confirms it found the message field, close the check window and return to the editor.
 5. For a trial run, uncheck **Отправлять сразу** (send immediately). The panel will show **Enter**. Click the mint microphone, grant microphone access and wait for the timer and red square.
 6. Say «Объясни, что делает этот проект. Ответь по-русски». Click the red square. Keep the same chat active while processing finishes. Read the draft and press Enter if you want to send it.
 
 > **Auto-send is on by default.** Re-enable **Отправлять сразу** after the trial. The panel will show **Авто**. From then on, click to record and click to stop. If Codex is busy, the message may steer the current task or enter the queue.
+
+**Drafts in the beta build.** You can type part of your message before recording. Swarm Voice appends the dictation to your draft and sends the whole message if auto-send is enabled. It adds a space if the draft ends with a non-whitespace character. If the draft changes before pasting, the app stops delivery and leaves your draft in the editor. Attachments block automatic pasting and sending. The 1.4.1 DMG requires an empty field before recording.
 
 <a id="en-controls"></a>
 

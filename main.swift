@@ -162,7 +162,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuD
         refreshAccess()
         do {
             _ = try ChatTarget.capture()
-            present("Пустое поле чата найдено.")
+            present("Поле чата найдено.")
         } catch { present(error.localizedDescription) }
     }
     @objc func accessibility() {

@@ -53,6 +53,12 @@ struct DeliveryTests {
         precondition(!ChatTarget.SendFailure("Unconfirmed delivery").draftRemains)
         precondition(ChatTarget.SendFailure("Draft remains", draftRemains: true).draftRemains)
 
+        precondition(ChatTarget.dictationSuffix("диктовка", after: "") == "диктовка")
+        precondition(ChatTarget.dictationSuffix("диктовка", after: "Черновик") == " диктовка")
+        for trailing in [" ", "\n", "\t", "\u{00A0}"] {
+            precondition(ChatTarget.dictationSuffix("диктовка", after: "Черновик" + trailing) == "диктовка")
+        }
+
         let text = "First line.\nSecond line."
         let draftCases: [(value: String, expected: Bool)] = [
             (text, true),
