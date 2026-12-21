@@ -34,7 +34,7 @@ Swarm Voice добавляет плавающую кнопку диктовки 
 
 ### Установка из DMG · без Терминала
 
-1. На Mac с Apple silicon и macOS 27 или новее скачайте **Swarm-Voice-1.4-arm64.dmg** из [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.4). Движки уже внутри. Homebrew и инструменты разработчика для DMG не нужны.
+1. На Mac с Apple silicon и macOS 27 или новее скачайте **Swarm-Voice-1.4.1-arm64.dmg** из [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.4.1). Движки уже внутри. Homebrew и инструменты разработчика для DMG не нужны.
 2. Закройте предыдущую версию, откройте образ, перетащите **Swarm Voice** в **Applications** и извлеките образ. Если у вас уже есть копия в ~/Applications, запускайте только одну версию.
 3. Откройте Swarm Voice из «Программ». Нажмите **Установить**. Модели займут 3,04 ГБ. Если они уже установлены, приложение пропустит этот шаг. После отмены откройте приложение снова, чтобы продолжить.
 4. Перейдите к [настройке разрешений](#ru-start). Интерфейс приложения на русском языке.
@@ -156,7 +156,7 @@ Compact mode removes filler and repetition. This can reduce input tokens, depend
 
 ### Install from the DMG · no Terminal required
 
-1. On Apple silicon with macOS 27 or later, download **Swarm-Voice-1.4-arm64.dmg** from [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.4). Both engines are included. Homebrew and developer tools are unnecessary for the DMG.
+1. On Apple silicon with macOS 27 or later, download **Swarm-Voice-1.4.1-arm64.dmg** from [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.4.1). Both engines are included. Homebrew and developer tools are unnecessary for the DMG.
 2. Quit any previous version. Open the image, drag **Swarm Voice** to **Applications**, then eject the image. Run only one copy if you also have an older version in ~/Applications.
 3. Open Swarm Voice from Applications. Click **Установить** (Install) to download the models (3.04 GB). Existing installations with all models skip this step. Reopen the app to resume after cancellation.
 4. Continue to [permissions](#en-start). The app interface is in Russian.
@@ -348,7 +348,7 @@ The command examples document the app’s arguments. Variables stand for file pa
 | Фокус / Focus | 1 s | 50 ms |
 | Проверка вставки / Verify paste | 700 ms | 60 ms |
 | Поиск кнопки / Find send button | 1.5 s | 60 ms |
-| Проверка очистки поля / Check editor cleared | 2 s | 80 ms |
+| Проверка отправки / Verify submission | 2 s | 80 ms |
 
 Программа проверяет окно, редактор, доступные данные чата и совпадение вставленного текста. У разных чатов могут совпадать заголовки. Очистка поля сама по себе не подтверждает получение сообщения сервером.
 
