@@ -10,6 +10,10 @@ struct DeliveryTests {
         precondition(!ChatTarget.isHeaderControl(role: "AXStaticText", rect: header, window: window))
         precondition(!ChatTarget.isHeaderControl(role: "AXButton", rect: header.offsetBy(dx: 0, dy: 30), window: window))
 
+        precondition(ChatTarget.isHomeLayout(["relative", "group/home-composer-layout"]))
+        precondition(!ChatTarget.isHomeLayout(["group/thread-scroll-layout"]))
+        precondition(!ChatTarget.isHomeLayout(["group/home-composer-layout-hidden"]))
+
         let title = "Example project discussion"
         let shell = "codex-frame://prod/desktop-frame/public/installed/" + String(repeating: "a", count: 64) + "/shell.html"
         let identityCases: [(url: String?, title: String?, expected: Bool)] = [

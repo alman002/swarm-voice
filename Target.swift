@@ -22,6 +22,7 @@ final class ChatTarget {
     private let windowTitle: String?
     private let composer: AXUIElement
     private let header: Header?
+    private let home: AXUIElement?
     private var clipboard: Clipboard?
     private var cancelled = false
     private var used = false
@@ -34,6 +35,7 @@ final class ChatTarget {
         self.document = document
         self.editor = editor
         self.composer = composer
+        home = Self.homeLayout(composer)
         location = Self.documentURL(document)
         windowTitle = Self.attribute(window, kAXTitleAttribute) as? String
         header = Self.chatHeader(in: window, document: document, app: app)
@@ -181,6 +183,11 @@ final class ChatTarget {
               Self.chatHeader(in: currentWindow, document: currentDocument, app: app)?.title == header?.title else {
             throw Failure("Не удалось подтвердить, что открыт исходный чат.")
         }
+        if let home {
+            guard let current = Self.homeLayout(composer), CFEqual(current, home) else {
+                throw Failure("Окно нового чата изменилось.")
+            }
+        }
         guard Self.belongs(editor, to: composer),
               Self.attribute(editor, kAXEnabledAttribute) as? Bool != false,
               let value = Self.attribute(editor, kAXValueAttribute) as? String else {
@@ -261,7 +268,13 @@ final class ChatTarget {
             guard Self.matchesDraft(try draft(), text) else {
                 throw Failure("Черновик изменился перед отправкой.")
             }
-            if let button = try sendButton() {
+            if home != nil {
+                try requireNoAttachments(checkSendButton: false)
+                let enter = try keyEvents(CGKeyCode(kVK_Return), flags: [])
+                guard draftMatches(text) else { throw Failure("Черновик изменился перед отправкой.") }
+                try post(enter)
+                verifySend(text, deadline: ProcessInfo.processInfo.systemUptime + 2, completion: completion)
+            } else if let button = try sendButton() {
                 try clickSend(button, text: text)
                 verifySend(text, deadline: ProcessInfo.processInfo.systemUptime + 2, completion: completion)
             } else if ProcessInfo.processInfo.systemUptime < deadline {
@@ -629,7 +642,21 @@ final class ChatTarget {
         return nil
     }
 
-    var hasChatLocation: Bool { Self.hasIdentity(url: location, title: header?.title) }
+    static func isHomeLayout(_ classes: [String]) -> Bool {
+        classes.contains("group/home-composer-layout")
+    }
+
+    private static func homeLayout(_ composer: AXUIElement) -> AXUIElement? {
+        var node = composer
+        for _ in 0..<12 {
+            guard let parent = element(node, kAXParentAttribute) else { break }
+            if isHomeLayout(classes(parent)) { return parent }
+            node = parent
+        }
+        return nil
+    }
+
+    var hasChatLocation: Bool { home != nil || Self.hasIdentity(url: location, title: header?.title) }
 
     static func hasIdentity(url: URL?, title: String?) -> Bool {
         let named = specificTitle(title) != nil
