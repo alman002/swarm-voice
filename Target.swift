@@ -358,14 +358,55 @@ final class ChatTarget {
         return Self.matchesDraft(current, text)
     }
 
+    private func didSend(_ text: String) -> Bool {
+        if let value = Self.attribute(editor, kAXValueAttribute) as? String,
+           Self.matchesDraft(value, "") { return true }
+
+        // The first submission replaces the home editor with a thread editor.
+        guard home != nil, let current = try? Self.capture(),
+              CFEqual(current.window, window), current.home == nil,
+              !CFEqual(current.editor, editor),
+              let message = current.firstUserMessage() else { return false }
+        return Self.matchesDraft(message, text)
+    }
+
+    private func firstUserMessage() -> String? {
+        var node = composer
+        for _ in 0..<16 {
+            if Self.classes(node).contains("thread-scroll-container") { break }
+            guard let parent = Self.element(node, kAXParentAttribute) else { return nil }
+            node = parent
+        }
+        guard Self.classes(node).contains("thread-scroll-container") else { return nil }
+        var stack = [node]
+        var parts: [String] = []
+        var inMessage = false
+        // shortcut: bound accessibility reads, revisit if Codex adds deeper message wrappers
+        for _ in 0..<100 {
+            guard let item = stack.popLast() else {
+                return parts.isEmpty ? nil : parts.joined(separator: "\n")
+            }
+            if !inMessage && Self.classes(item).contains("bg-user-message") {
+                stack.removeAll()
+                inMessage = true
+            }
+            if inMessage, Self.attribute(item, kAXRoleAttribute) as? String == kAXStaticTextRole,
+               let value = Self.attribute(item, kAXValueAttribute) as? String {
+                parts.append(value)
+            } else {
+                stack += (Self.attribute(item, kAXChildrenAttribute) as? [AXUIElement] ?? []).reversed()
+            }
+        }
+        return nil
+    }
+
     private func verifySend(_ text: String, deadline: TimeInterval, completion: @escaping (Result<Void, Error>) -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(80)) {
             // A mouse click can move focus away from the editor.
             if !self.cancelled,
                NSWorkspace.shared.frontmostApplication?.processIdentifier == self.process.processIdentifier,
                let currentWindow = Self.element(self.app, kAXFocusedWindowAttribute), CFEqual(currentWindow, self.window),
-               let value = Self.attribute(self.editor, kAXValueAttribute) as? String,
-               Self.matchesDraft(value, "") {
+               self.didSend(text) {
                 completion(.success(()))
             } else if !self.cancelled, ProcessInfo.processInfo.systemUptime < deadline {
                 self.verifySend(text, deadline: deadline, completion: completion)
