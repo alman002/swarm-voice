@@ -27,6 +27,7 @@ final class ChatTarget {
     private var cancelled = false
     private var used = false
     private var initialDraft = ""
+    private var attachments: [AXUIElement] = []
 
     private init(process: NSRunningApplication, app: AXUIElement, window: AXUIElement,
                  document: AXUIElement, editor: AXUIElement, composer: AXUIElement) {
@@ -100,7 +101,7 @@ final class ChatTarget {
         }
         let value = try target.draft(requireFocus: false)
         target.initialDraft = matchesDraft(value, "") ? "" : value
-        try target.requireNoAttachments(checkSendButton: target.initialDraft.isEmpty)
+        target.attachments = try target.composerState(beforePaste: true).attachments
         return target
     }
 
@@ -238,24 +239,46 @@ final class ChatTarget {
         guard initialDraft.isEmpty ? Self.matchesDraft(value, "") : value == initialDraft else {
             throw Failure("Черновик изменился во время записи. Вставка отменена.")
         }
-        try requireNoAttachments(checkSendButton: initialDraft.isEmpty)
+        try verifyAttachments(beforePaste: true)
+    }
+
+    static func isAttachmentControl(classes: [String], label: String) -> Bool {
+        let name = label.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return classes.contains("composer-upload-remove") || name == "remove" || name == "удалить" ||
+            name.hasPrefix("remove ") || name.hasPrefix("удалить ")
+    }
+
+    static func unexpectedSendButton(emptyDraft: Bool, attachmentCount: Int) -> Bool {
+        emptyDraft && attachmentCount == 0
+    }
+
+    static func sameAttachments(_ original: [AXUIElement], _ current: [AXUIElement]) -> Bool {
+        original.elementsEqual(current, by: { CFEqual($0, $1) })
     }
 
     @discardableResult
-    private func requireNoAttachments(checkSendButton: Bool) throws -> AXUIElement? {
+    private func verifyAttachments(beforePaste: Bool = false) throws -> AXUIElement? {
+        let state = try composerState(beforePaste: beforePaste)
+        guard Self.sameAttachments(attachments, state.attachments) else {
+            throw Failure("Вложения изменились. Проверь сообщение перед отправкой.")
+        }
+        return state.button
+    }
+
+    private func composerState(beforePaste: Bool) throws -> (attachments: [AXUIElement], button: AXUIElement?) {
+        var uploads: [AXUIElement] = []
         var action: AXUIElement?
         var elements = [composer]
         var index = 0
         while index < elements.count {
             let node = elements[index]
             index += 1
-            if Self.classes(node).contains("composer-upload-remove") ||
-                Self.hasButtonLabel(node, matching: { ["remove ", "удалить "].contains(where: $0.hasPrefix) }) {
-                throw Failure("В черновике есть вложение.")
+            if Self.isAttachmentControl(classes: Self.classes(node), label: "") ||
+                Self.hasButtonLabel(node, matching: { Self.isAttachmentControl(classes: [], label: $0) }) {
+                uploads.append(node)
             }
             if Self.hasButtonLabel(node, matching: Self.isSendLabel),
                Self.attribute(node, kAXEnabledAttribute) as? Bool == true {
-                guard !checkSendButton else { throw Failure("В окне уже можно отправить черновик. Проверьте его содержимое.") }
                 guard action == nil else { throw Failure("Найдено несколько кнопок отправки.") }
                 action = node
             }
@@ -264,7 +287,11 @@ final class ChatTarget {
             }
             elements += Self.attribute(node, kAXChildrenAttribute) as? [AXUIElement] ?? []
         }
-        return action
+        if beforePaste, action != nil,
+           Self.unexpectedSendButton(emptyDraft: initialDraft.isEmpty, attachmentCount: uploads.count) {
+            throw Failure("Не удалось проверить содержимое черновика.")
+        }
+        return (uploads, action)
     }
 
     private func verifyPaste(_ text: String, clipboard: Clipboard, send: Bool,
@@ -286,7 +313,7 @@ final class ChatTarget {
                     guard self.hasChatLocation else {
                         throw SendFailure("Текст вставлен. Не удалось подтвердить адрес или заголовок чата.", draftRemains: true)
                     }
-                    self.sendDraft(text, deadline: ProcessInfo.processInfo.systemUptime + 1.5, completion: completion)
+                    self.sendDraft(text, deadline: ProcessInfo.processInfo.systemUptime + (self.attachments.isEmpty ? 1.5 : 10), completion: completion)
                     return
                 }
                 completion(.success(()))
@@ -303,13 +330,14 @@ final class ChatTarget {
             guard Self.matchesDraft(try draft(), text) else {
                 throw Failure("Черновик изменился перед отправкой.")
             }
-            if home != nil {
-                try requireNoAttachments(checkSendButton: false)
+            if home != nil && attachments.isEmpty {
+                try verifyAttachments()
                 let enter = try keyEvents(CGKeyCode(kVK_Return), flags: [])
                 guard draftMatches(text) else { throw Failure("Черновик изменился перед отправкой.") }
                 try post(enter)
                 verifySend(text, deadline: ProcessInfo.processInfo.systemUptime + 2, completion: completion)
             } else if let button = try sendButton() {
+                try verifyAttachments()
                 try clickSend(button, text: text)
                 verifySend(text, deadline: ProcessInfo.processInfo.systemUptime + 2, completion: completion)
             } else if ProcessInfo.processInfo.systemUptime < deadline {
@@ -327,7 +355,7 @@ final class ChatTarget {
     }
 
     private func sendButton() throws -> AXUIElement? {
-        if let button = try requireNoAttachments(checkSendButton: false) { return button }
+        if let button = try verifyAttachments() { return button }
         // The footer can be a sibling of the editor's accessibility container.
         guard let box = Self.frame(composer), box.width > 150 else { return nil }
         for y: CGFloat in [box.maxY - 22, box.maxY + 24, box.maxY + 40, box.maxY - 10, box.maxY + 10] {
@@ -399,7 +427,7 @@ final class ChatTarget {
 
         // The first submission replaces the home editor with a thread editor.
         guard home != nil, let current = try? Self.capture(),
-              CFEqual(current.window, window), current.home == nil, current.initialDraft.isEmpty,
+              CFEqual(current.window, window), current.home == nil, current.initialDraft.isEmpty, current.attachments.isEmpty,
               !CFEqual(current.editor, editor),
               let message = current.firstUserMessage() else { return false }
         return Self.matchesDraft(message, text)

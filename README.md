@@ -34,7 +34,7 @@ Swarm Voice добавляет плавающую кнопку диктовки 
 
 ### Установка из DMG · без Терминала
 
-1. На Mac с Apple silicon и macOS 27 или новее скачайте **Swarm-Voice-1.4.1-arm64.dmg** из [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.4.1). Движки уже внутри. Homebrew и инструменты разработчика для DMG не нужны.
+1. На Mac с Apple silicon и macOS 27 или новее скачайте **Swarm-Voice-1.5-arm64.dmg** из [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.5). Движки уже внутри. Homebrew и инструменты разработчика для DMG не нужны.
 2. Закройте предыдущую версию, откройте образ, перетащите **Swarm Voice** в **Applications** и извлеките образ. Если у вас уже есть копия в ~/Applications, запускайте только одну версию.
 3. Откройте Swarm Voice из «Программ». Нажмите **Установить**. Модели займут 3,04 ГБ. Если они уже установлены, приложение пропустит этот шаг. После отмены откройте приложение снова, чтобы продолжить.
 4. Перейдите к [настройке разрешений](#ru-start). Интерфейс приложения на русском языке.
@@ -100,14 +100,14 @@ open -g "$HOME/Applications/Swarm Voice.app"
 
 1. Откройте нужный чат в Codex. Появится панель Swarm Voice. Перетащите её за шесть точек слева. Меню также доступно через значок звуковой волны в строке меню macOS.
 2. Выберите **••• → Разрешить вставку в ChatGPT…**. В открывшихся системных настройках разрешите Swarm Voice управлять ChatGPT. Если macOS предлагает выбор приложений, достаточно ChatGPT. Это разрешение нужно для чтения состояния поля, вставки и нажатия кнопки отправки.
-3. Вернитесь в чат. **Нажмите внутри пустого поля рядом с подсказкой «Work with Codex»**, чтобы появился мигающий курсор. Обычно программа находит поле сама. Уберите вложения и сохраните имеющийся черновик отдельно.
+3. Вернитесь в чат. **Нажмите в поле ввода Codex**, чтобы появился мигающий курсор. Обычно программа находит поле сама.
 4. Выберите **••• → Проверить поле ChatGPT…**. Когда приложение подтвердит, что нашло поле, закройте окно проверки и вернитесь к полю ввода.
 5. Для пробной записи снимите галочку **Отправлять сразу**. На панели появится **Enter**. Нажмите бирюзовый микрофон и разрешите доступ к микрофону. Начинайте говорить, когда увидите таймер и красный квадрат.
 6. Скажите «Объясни, что делает этот проект. Ответь по-русски». Нажмите красный квадрат. Оставайтесь в этом чате до конца обработки. Проверьте перевод и нажмите Enter, если хотите его отправить.
 
 > **Автоотправка включена по умолчанию.** После пробной записи верните галочку **Отправлять сразу**. На панели появится **Авто**. Теперь достаточно нажать микрофон, сказать задачу и остановить запись. Если Codex уже выполняет задачу, сообщение может уточнить её через **Steer** или попасть в очередь через **Queue**.
 
-**Черновики в бета-сборке.** Перед записью можно набрать часть сообщения. Swarm Voice допишет диктовку в конец черновика и, если включена автоотправка, отправит всё одним сообщением. Приложение добавит пробел, если черновик заканчивается непробельным символом. Если текст изменится до вставки, приложение остановит отправку и оставит черновик в поле. Черновики с вложениями блокируют автоматическую вставку и отправку. В DMG 1.4.1 перед записью требуется очистить поле.
+**Черновики и вложения.** Перед записью можно набрать часть сообщения и прикрепить фото или файлы в Codex. Дождитесь окончания загрузки вложений, затем начните запись. Swarm Voice допишет диктовку в конец черновика, при необходимости добавив пробел. Пока идёт запись и обработка, оставайтесь в том же чате и не меняйте черновик или вложения. При включённой автоотправке сообщение уйдёт вместе с прикреплёнными файлами. Чтобы проверить всё перед отправкой, снимите галочку **Отправлять сразу**.
 
 <a id="ru-modes"></a>
 
@@ -158,7 +158,7 @@ Compact mode removes filler and repetition. This can reduce input tokens, depend
 
 ### Install from the DMG · no Terminal required
 
-1. On Apple silicon with macOS 27 or later, download **Swarm-Voice-1.4.1-arm64.dmg** from [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.4.1). Both engines are included. Homebrew and developer tools are unnecessary for the DMG.
+1. On Apple silicon with macOS 27 or later, download **Swarm-Voice-1.5-arm64.dmg** from [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.5). Both engines are included. Homebrew and developer tools are unnecessary for the DMG.
 2. Quit any previous version. Open the image, drag **Swarm Voice** to **Applications**, then eject the image. Run only one copy if you also have an older version in ~/Applications.
 3. Open Swarm Voice from Applications. Click **Установить** (Install) to download the models (3.04 GB). Existing installations with all models skip this step. Reopen the app to resume after cancellation.
 4. Continue to [permissions](#en-start). The app interface is in Russian.
@@ -223,14 +223,14 @@ The interface is in Russian. The labels below match the app.
 
 1. Bring your Codex chat to the front. Drag the floating panel by the six dots on the left. The waveform icon in the macOS menu bar opens the same menu.
 2. Choose **••• → Разрешить вставку в ChatGPT…** (allow pasting). Grant Swarm Voice Accessibility access in System Settings. If macOS offers per-app access, select ChatGPT alone. Swarm Voice uses this permission to inspect the editor, paste text and press Send.
-3. Return to the chat. **Click inside the empty message box next to “Work with Codex”** until you see the blinking caret. Swarm Voice usually finds the field automatically. Save any draft elsewhere and remove attachments first.
+3. Return to the chat. **Click inside the Codex message box** so the caret appears. Swarm Voice usually finds the field automatically.
 4. Choose **••• → Проверить поле ChatGPT…** (check the input). Once the app confirms it found the message field, close the check window and return to the editor.
 5. For a trial run, uncheck **Отправлять сразу** (send immediately). The panel will show **Enter**. Click the mint microphone, grant microphone access and wait for the timer and red square.
 6. Say «Объясни, что делает этот проект. Ответь по-русски». Click the red square. Keep the same chat active while processing finishes. Read the draft and press Enter if you want to send it.
 
 > **Auto-send is on by default.** Re-enable **Отправлять сразу** after the trial. The panel will show **Авто**. From then on, click to record and click to stop. If Codex is busy, the message may steer the current task or enter the queue.
 
-**Drafts in the beta build.** You can type part of your message before recording. Swarm Voice appends the dictation to your draft and sends the whole message if auto-send is enabled. It adds a space if the draft ends with a non-whitespace character. If the draft changes before pasting, the app stops delivery and leaves your draft in the editor. Attachments block automatic pasting and sending. The 1.4.1 DMG requires an empty field before recording.
+**Drafts and attachments.** You can type part of your message and attach photos or files in Codex. Wait for the attachments to finish uploading before you record. Swarm Voice adds the dictation to the end of the draft, with a space if needed. Stay in the same chat and leave the draft and attachments as they are while recording and processing. With auto-send on, the message goes out with its attachments. Uncheck **Отправлять сразу** to review everything before sending.
 
 <a id="en-controls"></a>
 
@@ -351,7 +351,7 @@ The command examples document the app’s arguments. Variables stand for file pa
 | Повторный поиск поля / Retry editor lookup | 450 ms | Один повтор / Once |
 | Фокус / Focus | 1 s | 50 ms |
 | Проверка вставки / Verify paste | 700 ms | 60 ms |
-| Поиск кнопки / Find send button | 1.5 s | 60 ms |
+| Поиск кнопки / Find send button | 1.5 s · 10 s с вложениями / with attachments | 60 ms |
 | Проверка отправки / Verify submission | 2 s | 80 ms |
 
 Программа проверяет окно, редактор, доступные данные чата и совпадение вставленного текста. У разных чатов могут совпадать заголовки. Очистка поля сама по себе не подтверждает получение сообщения сервером.

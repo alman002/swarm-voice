@@ -14,6 +14,21 @@ struct DeliveryTests {
         precondition(!ChatTarget.isHomeLayout(["group/thread-scroll-layout"]))
         precondition(!ChatTarget.isHomeLayout(["group/home-composer-layout-hidden"]))
 
+        precondition(ChatTarget.isAttachmentControl(classes: ["composer-upload-remove"], label: ""))
+        for label in ["Remove photo.png", "Удалить файл", "Remove", "Удалить"] {
+            precondition(ChatTarget.isAttachmentControl(classes: [], label: label))
+        }
+        precondition(!ChatTarget.isAttachmentControl(classes: [], label: "Add files and more"))
+        precondition(ChatTarget.unexpectedSendButton(emptyDraft: true, attachmentCount: 0))
+        precondition(!ChatTarget.unexpectedSendButton(emptyDraft: true, attachmentCount: 1))
+        precondition(!ChatTarget.unexpectedSendButton(emptyDraft: false, attachmentCount: 2))
+        let photo = AXUIElementCreateApplication(1)
+        let file = AXUIElementCreateApplication(2)
+        precondition(ChatTarget.sameAttachments([photo, file], [photo, file]))
+        precondition(!ChatTarget.sameAttachments([photo], [file]))
+        precondition(!ChatTarget.sameAttachments([photo], []))
+        precondition(!ChatTarget.sameAttachments([], [file]))
+
         let title = "Example project discussion"
         let shell = "codex-frame://prod/desktop-frame/public/installed/" + String(repeating: "a", count: 64) + "/shell.html"
         let identityCases: [(url: String?, title: String?, expected: Bool)] = [
