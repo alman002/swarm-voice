@@ -34,7 +34,7 @@ Swarm Voice добавляет плавающую кнопку диктовки 
 
 ### Установка из DMG · без Терминала
 
-1. На Mac с Apple silicon и macOS 27 или новее скачайте **Swarm-Voice-1.5-arm64.dmg** из [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.5). Движки уже внутри. Homebrew и инструменты разработчика для DMG не нужны.
+1. На Mac с Apple silicon и macOS 27 или новее скачайте **Swarm-Voice-1.5.1-arm64.dmg** из [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.5.1). Движки уже внутри. Homebrew и инструменты разработчика для DMG не нужны.
 2. Закройте предыдущую версию, откройте образ, перетащите **Swarm Voice** в **Applications** и извлеките образ. Если у вас уже есть копия в ~/Applications, запускайте только одну версию.
 3. Откройте Swarm Voice из «Программ». Нажмите **Установить**. Модели займут 3,04 ГБ. Если они уже установлены, приложение пропустит этот шаг. После отмены откройте приложение снова, чтобы продолжить.
 4. Перейдите к [настройке разрешений](#ru-start). Интерфейс приложения на русском языке.
@@ -134,7 +134,7 @@ open -g "$HOME/Applications/Swarm Voice.app"
 | Значок есть, панели нет | Активируйте окно Codex. В меню волны выберите **Вернуть кнопку на экран**. |
 | Нет звука или доступа | В «Системных настройках → Конфиденциальность и безопасность» проверьте «Микрофон» и «Универсальный доступ». После пересборки может понадобиться заново добавить установленную копию Swarm Voice. |
 | Не найдено поле или не подтверждён чат | Закройте всплывающие окна, нажмите внутри поля **Work with Codex** и запустите проверку поля. Не меняйте чат или приложение во время обработки. |
-| Текст остался в поле | Проверьте, не ушло ли сообщение. Если это по-прежнему черновик, отправьте его один раз клавишей Enter. Если поле пустое, проверьте окно результата или **Скопировать последний текст** в меню до начала следующей записи. |
+| Текст остался в поле | Проверьте, не ушло ли сообщение. Если это по-прежнему черновик, отправьте его один раз клавишей Enter. Если на панели появилось «Проверь чат», отдельное окно не откроется. При необходимости выберите **Скопировать последний текст** в меню до начала следующей записи. |
 | Нет модели или движка | Из `~/swarm-voice` повторите `./models.sh`. Проверьте оба исполняемых файла по [инструкции ниже](#checks). |
 | Ошибка сборки с `kAXTrustedCheckOptionTargetBundleIdentifier` | Проверьте версию SDK через `xcrun --show-sdk-version`. Минимальная версия запуска приложения и версия SDK для сборки различаются. |
 
@@ -158,7 +158,7 @@ Compact mode removes filler and repetition. This can reduce input tokens, depend
 
 ### Install from the DMG · no Terminal required
 
-1. On Apple silicon with macOS 27 or later, download **Swarm-Voice-1.5-arm64.dmg** from [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.5). Both engines are included. Homebrew and developer tools are unnecessary for the DMG.
+1. On Apple silicon with macOS 27 or later, download **Swarm-Voice-1.5.1-arm64.dmg** from [GitHub Releases](https://github.com/alman002/swarm-voice/releases/tag/v1.5.1). Both engines are included. Homebrew and developer tools are unnecessary for the DMG.
 2. Quit any previous version. Open the image, drag **Swarm Voice** to **Applications**, then eject the image. Run only one copy if you also have an older version in ~/Applications.
 3. Open Swarm Voice from Applications. Click **Установить** (Install) to download the models (3.04 GB). Existing installations with all models skip this step. Reopen the app to resume after cancellation.
 4. Continue to [permissions](#en-start). The app interface is in Russian.
@@ -257,7 +257,7 @@ The interface is in Russian. The labels below match the app.
 | Menu icon visible but no panel | Activate Codex. Select **Вернуть кнопку на экран** from the waveform menu to reset the panel position. |
 | No audio or no access | Check Microphone and Accessibility under System Settings → Privacy & Security. After a rebuild, you may need to re-add the installed copy of Swarm Voice. |
 | Editor missing or chat could not be confirmed | Close dialogs, click inside **Work with Codex**, then run the input check. Stay in the original chat and app until processing ends. |
-| Text stayed in the editor | Check whether it was already sent. If it is still a draft, press Enter once. If the editor is empty, check the result window or **Скопировать последний текст** (copy last text) before recording again. |
+| Text stayed in the editor | Check whether it was already sent. If it is still a draft, press Enter once. If the panel shows **Проверь чат** (check the chat), no pop-up will appear. If needed, choose **Скопировать последний текст** (copy last text) before recording again. |
 | Missing model or executable | Rerun `./models.sh` from `~/swarm-voice`. Verify both binaries with the [checks below](#checks). |
 | Compiler cannot find `kAXTrustedCheckOptionTargetBundleIdentifier` | Check `xcrun --show-sdk-version`. The build SDK requirement is newer than the deployment target. |
 
