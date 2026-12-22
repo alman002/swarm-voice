@@ -270,7 +270,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuD
 
     private func deliver() {
         guard let target, chatActive else {
-            present(failure.isEmpty ? "Открой Codex. Перевод можно скопировать из этого окна." : failure)
+            finishInline(failure.isEmpty ? "Открой Codex. Текст можно скопировать из меню Swarm Voice." : failure)
             return
         }
         phase = .sending
@@ -282,9 +282,10 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuD
                 self.reset()
                 self.barStatus = send ? "Отправлено" : "Вставлено · Enter"
             case .failure(let error):
-                let canPressEnter = (error as? ChatTarget.SendFailure)?.draftRemains == true
-                if canPressEnter { self.finishInline(error.localizedDescription, status: "Вставлено · Enter") }
-                else { self.present(error.localizedDescription) }
+                let status = (error as? ChatTarget.SendFailure).map {
+                    $0.draftRemains ? "Вставлено · Enter" : "Проверь чат"
+                }
+                self.finishInline(error.localizedDescription, status: status)
             }
         }
     }
